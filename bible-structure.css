@@ -1,0 +1,455 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 20px; }
+
+:root {
+  --bg:       #F2EDE3;
+  --surface:  #FAF7F1;
+  --surface2: #EDE7DC;
+  --surface3: #E2DBCF;
+  --border:   #CDC5B6;
+  --text:     #1A1714;
+  --muted:    #7A7166;
+  --crimson:  #8C1C2C;
+
+  --pentateuch:    #B85914;
+  --historical:    #1A6B3C;
+  --wisdom:        #8A6A00;
+  --major-prophet: #6B2E8A;
+  --minor-prophet: #A01E1E;
+  --deutero:       #0D8072;
+  --gospels:       #1458A0;
+  --acts-color:    #0B6B5A;
+  --pauline:       #963010;
+  --general:       #525F68;
+  --apocalyptic:   #B02828;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  text-align: center;
+  padding: 70px 30px 55px;
+  margin-bottom: 65px;
+}
+
+.header-rule {
+  width: 60px;
+  height: 3px;
+  background: var(--crimson);
+  margin: 0 auto 25px;
+}
+
+.site-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.site-subtitle {
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 0.9rem;
+  letter-spacing: 0.3px;
+}
+
+/* ── Layout ── */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 30px 125px;
+}
+
+/* ── Translation Nav ── */
+.trans-nav {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.trans-segmented {
+  display: inline-flex;
+  background: var(--surface2);
+  border-radius: 100px;
+  padding: 5px;
+  gap: 3px;
+}
+
+.trans-btn {
+  padding: 11px 40px;
+  border-radius: 100px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.trans-btn:hover:not(.active) { color: var(--text); }
+
+.trans-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 5px rgba(26,23,20,0.12);
+}
+
+/* ── Canon Selector ── */
+.canon-bar {
+  display: flex;
+  visibility: hidden;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 0;
+  margin-bottom: 40px;
+  padding: 10px 0 0;
+}
+
+.canon-bar.show { visibility: visible; }
+
+.canon-lbl {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-right: 2px;
+}
+
+.canon-btn {
+  padding: 5px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.canon-btn:hover:not(.active) { color: var(--text); border-color: var(--text); }
+.canon-btn.active { background: var(--text); border-color: var(--text); color: var(--surface); }
+
+/* ── Voice card header ── */
+.voice-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.voice-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .voice-header { flex-wrap: wrap; }
+  .voice-header-meta { width: 100%; }
+}
+
+/* ── Voice Card ── */
+.voice-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 28px 35px;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: border-color 0.3s;
+}
+
+.voice-eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  margin-bottom: 5px;
+  color: var(--muted);
+}
+
+.voice-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0;
+  color: var(--text);
+}
+
+.voice-body {
+  color: var(--muted);
+  line-height: 1.72;
+  font-size: 0.9rem;
+}
+
+.voice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.v-tag {
+  font-size: 0.68rem;
+  padding: 4px 13px;
+  border-radius: 6px;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* ── Voice card collapse ── */
+.voice-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 3px 8px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.voice-toggle:hover { color: var(--text); }
+
+.voice-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.voice-detail-inner { overflow: hidden; }
+
+.voice-detail.expanded { grid-template-rows: 1fr; }
+
+/* ── Legend ── */
+.legend-rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 60px 0 60px;
+}
+
+.legend {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 20px 28px;
+  margin-bottom: 60px;
+}
+
+.legend-head {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.76rem;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.leg-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Testament blocks ── */
+.testament { margin-bottom: 70px; }
+
+.deutero-wrap {
+  border: 1.5px dashed var(--deutero);
+  border-radius: 6px;
+  padding: 35px;
+  margin-bottom: 70px;
+  background: #0D807208;
+}
+
+.testament-head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 35px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.testament-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.testament-count {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.deutero-badge {
+  font-size: 0.68rem;
+  color: var(--deutero);
+  border: 1px solid var(--deutero);
+  padding: 3px 13px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ── Section group ── */
+.section-group { margin-bottom: 35px; }
+
+.section-lbl {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.sec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sec-count {
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 400;
+}
+
+/* ── Book cards ── */
+.books-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.book-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 15px 9px;
+  cursor: default;
+  min-width: 95px;
+  text-align: center;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  animation: popIn 0.22s ease backwards;
+}
+
+.book-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 6px 6px 0 0;
+}
+
+.book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(26,23,20,0.13);
+  border-color: var(--text);
+  z-index: 2;
+}
+
+.b-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.b-ch {
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── Tooltip ── */
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 20;
+  box-shadow: 0 4px 16px rgba(26,23,20,0.2);
+  color: var(--surface);
+  text-align: left;
+}
+
+.tooltip strong { display: block; margin-bottom: 3px; color: #fff; }
+.tooltip em { color: #aaa; font-style: normal; font-size: 0.71rem; }
+
+.book-card:hover .tooltip { opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  html { font-size: 16px; }
+  header { padding: 28px 20px 20px; margin-bottom: 30px; }
+  .voice-card { padding: 18px 20px; margin-bottom: 24px; }
+  .canon-bar { margin-bottom: 20px; }
+  .container { padding: 0 20px 80px; }
+  .legend { margin-top: 50px; margin-bottom: 0; }
+  .testament-head { flex-wrap: wrap; }
+  .book-card { padding: 8px 10px 6px; }
+  .b-name { font-size: 0.66rem; }
+  .b-ch { font-size: 0.54rem; }
+}

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bible Version Structure Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bible-structure.css">
+</head>
+<body>
+
+<header>
+  <div class="header-rule"></div>
+  <h1 class="site-title">Bible Version Structure Explorer</h1>
+  <p class="site-subtitle">Click a translation to explore its canon, organization, and character</p>
+</header>
+
+<div class="container">
+
+  <nav class="trans-nav" id="transNav"></nav>
+
+  <div class="canon-bar" id="canonBar"></div>
+
+  <div class="voice-card" id="voiceCard"></div>
+
+  <div id="viz"></div>
+
+  <hr class="legend-rule">
+  <div class="legend" id="legend"></div>
+
+
+</div>
+
+<script>
+// ── Palette ──────────────────────────────────────────────────────────────────
+const C = {
+  'Pentateuch':       '#e67e22',
+  'Historical Books': '#27ae60',
+  'Wisdom & Poetry':  '#f1c40f',
+  'Major Prophets':   '#8e44ad',
+  'Minor Prophets':   '#c0392b',
+  'Deuterocanonical': '#1abc9c',
+  'Gospels':          '#2980b9',
+  'Acts':             '#16a085',
+  'Pauline Epistles': '#d35400',
+  'General Epistles': '#7f8c8d',
+  'Apocalyptic':      '#e74c3c',
+};
+
+// ── Canon data ────────────────────────────────────────────────────────────────
+const OT = [
+  { section: 'Pentateuch', books: [
+    { name: 'Genesis',      abbr: 'Gen',  chapters: 50, note: 'Creation, patriarchs, covenant origins' },
+    { name: 'Exodus',       abbr: 'Exod', chapters: 40, note: 'The liberation of Israel from Egypt' },
+    { name: 'Leviticus',    abbr: 'Lev',  chapters: 27, note: 'Laws of holiness and sacrifice' },
+    { name: 'Numbers',      abbr: 'Num',  chapters: 36, note: 'Israel\'s wilderness journey' },
+    { name: 'Deuteronomy',  abbr: 'Deut', chapters: 34, note: 'Moses\'s farewell speeches and law review' },
+  ]},
+  { section: 'Historical Books', books: [
+    { name: 'Joshua',       abbr: 'Josh', chapters: 24, note: 'Conquest and settlement of Canaan' },
+    { name: 'Judges',       abbr: 'Judg', chapters: 21, note: 'Cycles of apostasy and deliverance' },
+    { name: 'Ruth',         abbr: 'Ruth', chapters: 4,  note: 'Loyalty and redemption in the time of Judges' },
+    { name: '1 Samuel',     abbr: '1 Sam',chapters: 31, note: 'The rise of Samuel, Saul, and David' },
+    { name: '2 Samuel',     abbr: '2 Sam',chapters: 24, note: 'David\'s reign over united Israel' },
+    { name: '1 Kings',      abbr: '1 Kgs',chapters: 22, note: 'Solomon, the divided monarchy, Elijah' },
+    { name: '2 Kings',      abbr: '2 Kgs',chapters: 25, note: 'Decline and fall of Israel and Judah' },
+    { name: '1 Chronicles', abbr: '1 Chr',chapters: 29, note: 'Retelling Israel\'s history, genealogies to David' },
+    { name: '2 Chronicles', abbr: '2 Chr',chapters: 36, note: 'Solomon through the fall of Jerusalem' },
+    { name: 'Ezra',         abbr: 'Ezra', chapters: 10, note: 'Return from Babylon, restoration of worship' },
+    { name: 'Nehemiah',     abbr: 'Neh',  chapters: 13, note: 'Rebuilding Jerusalem\'s walls' },
+    { name: 'Esther',       abbr: 'Esth', chapters: 10, note: 'A Jewish queen saves her people in Persia' },
+  ]},
+  { section: 'Wisdom & Poetry', books: [
+    { name: 'Job',              abbr: 'Job',  chapters: 42,  note: 'Suffering, divine mystery, and restoration' },
+    { name: 'Psalms',           abbr: 'Ps',   chapters: 150, note: 'Israel\'s hymnal — lament, praise, wisdom' },
+    { name: 'Proverbs',         abbr: 'Prov', chapters: 31,  note: 'Practical wisdom for everyday life' },
+    { name: 'Ecclesiastes',     abbr: 'Eccl', chapters: 12,  note: 'Reflections on the meaning of life' },
+    { name: 'Song of Solomon',  abbr: 'Song', chapters: 8,   note: 'Lyric poetry of love and desire' },
+  ]},
+  { section: 'Major Prophets', books: [
+    { name: 'Isaiah',       abbr: 'Isa',  chapters: 66, note: 'Judgment and restoration; Messianic visions' },
+    { name: 'Jeremiah',     abbr: 'Jer',  chapters: 52, note: 'Weeping prophet; Jerusalem\'s fall foretold' },
+    { name: 'Lamentations', abbr: 'Lam',  chapters: 5,  note: 'Poems mourning the fall of Jerusalem' },
+    { name: 'Ezekiel',      abbr: 'Ezek', chapters: 48, note: 'Visions, judgment, and Israel\'s restoration' },
+    { name: 'Daniel',       abbr: 'Dan',  chapters: 12, note: 'Faithfulness in exile; apocalyptic visions' },
+  ]},
+  { section: 'Minor Prophets', books: [
+    { name: 'Hosea',     abbr: 'Hos',  chapters: 14, note: 'God\'s faithful love for unfaithful Israel' },
+    { name: 'Joel',      abbr: 'Joel', chapters: 3,  note: 'Locust plague and the Day of the Lord' },
+    { name: 'Amos',      abbr: 'Amos', chapters: 9,  note: 'Justice for the poor; condemnation of wealth' },
+    { name: 'Obadiah',   abbr: 'Obad', chapters: 1,  note: 'Judgment against Edom' },
+    { name: 'Jonah',     abbr: 'Jonah',chapters: 4,  note: 'A reluctant prophet and a compassionate God' },
+    { name: 'Micah',     abbr: 'Mic',  chapters: 7,  note: 'Justice, mercy, and walking humbly with God' },
+    { name: 'Nahum',     abbr: 'Nah',  chapters: 3,  note: 'Oracle against Nineveh' },
+    { name: 'Habakkuk',  abbr: 'Hab',  chapters: 3,  note: 'Wrestling with why God tolerates injustice' },
+    { name: 'Zephaniah', abbr: 'Zeph', chapters: 3,  note: 'Day of judgment and a future remnant' },
+    { name: 'Haggai',    abbr: 'Hag',  chapters: 2,  note: 'Call to rebuild the Jerusalem temple' },
+    { name: 'Zechariah', abbr: 'Zech', chapters: 14, note: 'Visions of restoration and the coming king' },
+    { name: 'Malachi',   abbr: 'Mal',  chapters: 4,  note: 'Final OT call to covenant faithfulness' },
+  ]},
+];
+
+const DEUT_CATHOLIC = [
+  { section: 'Deuterocanonical', books: [
+    { name: 'Tobit',               abbr: 'Tob',      chapters: 14, note: 'Story of a righteous Israelite family in exile' },
+    { name: 'Judith',              abbr: 'Jdt',      chapters: 16, note: 'A widow saves her people from an Assyrian general' },
+    { name: 'Additions to Esther', abbr: 'Add. Esth',chapters: 6,  note: 'Greek expansions absent from the Hebrew Esther' },
+    { name: 'Wisdom of Solomon',   abbr: 'Wis',      chapters: 19, note: 'Poetic praise of divine wisdom; Hellenistic influence' },
+    { name: 'Sirach',              abbr: 'Sir',      chapters: 51, note: 'Also Ecclesiasticus — practical wisdom, Torah praise' },
+    { name: 'Baruch',              abbr: 'Bar',      chapters: 6,  note: 'Includes the Letter of Jeremiah as chapter 6' },
+    { name: 'Prayer of Azariah',   abbr: 'PrAzar',   chapters: 1,  note: 'Greek addition to Daniel 3 — song in the furnace' },
+    { name: 'Susanna',             abbr: 'Sus',      chapters: 1,  note: 'Greek addition to Daniel — Daniel vindicates Susanna' },
+    { name: 'Bel and the Dragon',  abbr: 'Bel',      chapters: 1,  note: 'Greek addition to Daniel — exposing idol worship' },
+    { name: '1 Maccabees',         abbr: '1 Macc',   chapters: 16, note: 'Historical account of the Maccabean revolt, 167–134 BC' },
+    { name: '2 Maccabees',         abbr: '2 Macc',   chapters: 15, note: 'Theological retelling; resurrection and martyrdom' },
+  ]},
+];
+
+const DEUT_EXTRA = [
+  { name: '1 Esdras',          abbr: '1 Esd',  chapters: 9,  note: 'Alternative retelling of Ezra-Nehemiah events' },
+  { name: '2 Esdras',          abbr: '2 Esd',  chapters: 16, note: 'Apocalyptic work; sometimes called 4 Ezra' },
+  { name: 'Prayer of Manasseh',abbr: 'PrMan',  chapters: 1,  note: 'Penitential prayer attributed to King Manasseh' },
+  { name: 'Psalm 151',         abbr: 'Ps 151', chapters: 1,  note: 'Found in Greek Septuagint; David\'s song of selection' },
+  { name: '3 Maccabees',       abbr: '3 Macc', chapters: 7,  note: 'Jews in Egypt under Ptolemy IV; deliverance' },
+  { name: '4 Maccabees',       abbr: '4 Macc', chapters: 18, note: 'Philosophical praise of reason over passion; martyrdom' },
+  { name: 'Laodiceans',        abbr: 'Laod',   chapters: 1,  note: 'Letter attributed to Paul; some Latin Vulgate editions' },
+];
+
+const DEUT_KJV = [
+  { section: 'Deuterocanonical', books: [
+    { name: '1 Esdras',                  abbr: '1 Esd',    chapters: 9,  note: 'Alternative retelling of Ezra-Nehemiah; not in Catholic canon' },
+    { name: '2 Esdras',                  abbr: '2 Esd',    chapters: 16, note: 'Apocalyptic work; sometimes called 4 Ezra' },
+    { name: 'Tobit',                     abbr: 'Tob',      chapters: 14, note: 'Story of a righteous Israelite family in exile' },
+    { name: 'Judith',                    abbr: 'Jdt',      chapters: 16, note: 'A widow saves her people from an Assyrian general' },
+    { name: 'Rest of Esther',            abbr: 'Add. Esth',chapters: 6,  note: 'Greek additions to Esther absent from the Hebrew text' },
+    { name: 'Wisdom of Solomon',         abbr: 'Wis',      chapters: 19, note: 'Poetic praise of divine wisdom; Hellenistic influence' },
+    { name: 'Ecclesiasticus',            abbr: 'Sir',      chapters: 51, note: 'Sirach — practical wisdom and Torah praise' },
+    { name: 'Baruch',                    abbr: 'Bar',      chapters: 6,  note: 'Includes the Letter of Jeremiah as chapter 6' },
+    { name: 'Song of the Three Children',abbr: 'PrAzar',   chapters: 1,  note: 'Greek addition to Daniel 3 — song in the furnace' },
+    { name: 'Susanna',                   abbr: 'Sus',      chapters: 1,  note: 'Greek addition to Daniel — Daniel vindicates Susanna' },
+    { name: 'Bel and the Dragon',        abbr: 'Bel',      chapters: 1,  note: 'Greek addition to Daniel — exposing idol worship' },
+    { name: 'Prayer of Manasseh',        abbr: 'PrMan',    chapters: 1,  note: 'Penitential prayer attributed to King Manasseh' },
+    { name: '1 Maccabees',              abbr: '1 Macc',   chapters: 16, note: 'Historical account of the Maccabean revolt, 167–134 BC' },
+    { name: '2 Maccabees',              abbr: '2 Macc',   chapters: 15, note: 'Theological retelling; resurrection and martyrdom' },
+  ]},
+];
+
+const DEUT_ECUMENICAL = [
+  { section: 'Deuterocanonical', books: [
+    ...DEUT_CATHOLIC[0].books,
+    ...DEUT_EXTRA,
+  ]},
+];
+
+const NT = [
+  { section: 'Gospels', books: [
+    { name: 'Matthew',  abbr: 'Matt', chapters: 28, note: 'Jesus as the Jewish Messiah; Sermon on the Mount' },
+    { name: 'Mark',     abbr: 'Mark', chapters: 16, note: 'The shortest Gospel; urgent, action-focused narrative' },
+    { name: 'Luke',     abbr: 'Luke', chapters: 24, note: 'Emphasis on the poor, women, outcasts, and prayer' },
+    { name: 'John',     abbr: 'John', chapters: 21, note: 'The "spiritual Gospel"; I AM sayings; eternal life' },
+  ]},
+  { section: 'Acts', books: [
+    { name: 'Acts',     abbr: 'Acts', chapters: 28, note: 'The early church from Jerusalem to Rome; Paul\'s missions' },
+  ]},
+  { section: 'Pauline Epistles', books: [
+    { name: 'Romans',          abbr: 'Rom',   chapters: 16, note: 'Paul\'s systematic theology of salvation' },
+    { name: '1 Corinthians',   abbr: '1 Cor', chapters: 16, note: 'Church unity, spiritual gifts, the resurrection' },
+    { name: '2 Corinthians',   abbr: '2 Cor', chapters: 13, note: 'Paul\'s apostolic authority and suffering' },
+    { name: 'Galatians',       abbr: 'Gal',   chapters: 6,  note: 'Freedom from law; justification by faith alone' },
+    { name: 'Ephesians',       abbr: 'Eph',   chapters: 6,  note: 'The church as the body of Christ' },
+    { name: 'Philippians',     abbr: 'Phil',  chapters: 4,  note: 'Joy and humility; Christ\'s kenosis hymn' },
+    { name: 'Colossians',      abbr: 'Col',   chapters: 4,  note: 'Christ\'s supremacy over all powers' },
+    { name: '1 Thessalonians', abbr: '1 Thess',chapters: 5, note: 'Paul\'s first letter; hope in the Lord\'s return' },
+    { name: '2 Thessalonians', abbr: '2 Thess',chapters: 3, note: 'Correcting misunderstandings about the end times' },
+    { name: '1 Timothy',       abbr: '1 Tim', chapters: 6,  note: 'Church leadership and false teaching' },
+    { name: '2 Timothy',       abbr: '2 Tim', chapters: 4,  note: 'Paul\'s final letter; pass on the faith' },
+    { name: 'Titus',           abbr: 'Titus', chapters: 3,  note: 'Sound teaching; orderly church in Crete' },
+    { name: 'Philemon',        abbr: 'Phlm',  chapters: 1,  note: 'Appeal for a runaway enslaved person, Onesimus' },
+  ]},
+  { section: 'General Epistles', books: [
+    { name: 'Hebrews', abbr: 'Heb',    chapters: 13, note: 'Jesus as the great high priest; faith\'s hall of fame' },
+    { name: 'James',   abbr: 'Jas',    chapters: 5,  note: 'Practical Christianity; faith without works is dead' },
+    { name: '1 Peter', abbr: '1 Pet',  chapters: 5,  note: 'Suffering and hope for dispersed Christians' },
+    { name: '2 Peter', abbr: '2 Pet',  chapters: 3,  note: 'Warning against false teachers; the Day of the Lord' },
+    { name: '1 John',  abbr: '1 John', chapters: 5,  note: 'Walking in love, light, and truth' },
+    { name: '2 John',  abbr: '2 John', chapters: 1,  note: 'Walk in truth; do not welcome false teachers' },
+    { name: '3 John',  abbr: '3 John', chapters: 1,  note: 'Hospitality and church authority disputes' },
+    { name: 'Jude',    abbr: 'Jude',   chapters: 1,  note: 'Contend for the faith against false teachers' },
+  ]},
+  { section: 'Apocalyptic', books: [
+    { name: 'Revelation', abbr: 'Rev', chapters: 22, note: 'Visions of tribulation, judgment, and the new creation' },
+  ]},
+];
+
+// ── Translation definitions ──────────────────────────────────────────────────
+const TRANSLATIONS = {
+  KJV: {
+    id: 'KJV', name: 'KJV', fullName: 'King James Version',
+    year: 1611,
+    voice: 'Majestic prose that shaped the English language',
+    description: 'Commissioned by King James I and produced by 47 scholars working in six committees across Oxford, Cambridge, and Westminster, the KJV synthesized earlier English translations — Tyndale, Coverdale, the Bishops\' Bible — with direct reference to Hebrew and Greek sources. Its elevated, cadenced prose became the literary standard of the English-speaking world for four centuries and influenced English literature more than any other single text. Though based on manuscripts now considered less complete than those available to modern translators, the KJV remains the most printed book in history and the dominant translation in many traditional Protestant and Baptist churches worldwide.',
+    tags: ['Formal equivalence', 'Protestant canon', 'Elizabethan English', '47 scholars', 'Most printed translation'],
+    highlight: '#5B3A00',
+    showCanon: true,
+    canons: [
+      { id: 'protestant',    label: 'Protestant — 66 books' },
+      { id: 'kjv-apocrypha', label: 'With Apocrypha — 80 books' },
+    ],
+  },
+  NIV: {
+    id: 'NIV', name: 'NIV', fullName: 'New International Version',
+    year: 1978,
+    voice: 'Contemporary clarity for the everyday reader',
+    description: 'The NIV was built from the ground up by over 100 evangelical scholars across more than 20 denominations, aiming to produce a Bible that was both accurate and naturally readable in modern English. Its philosophy of "optimal equivalence" (balancing word accuracy with natural expression) makes it feel conversational without sacrificing fidelity. The NIV is the best-selling English Bible and is the dominant translation in evangelical churches worldwide.',
+    tags: ['Optimal equivalence', 'Evangelical', 'Protestant canon', 'Modern English', 'Best-selling translation'],
+    highlight: '#1C3A5E',
+    showCanon: false,
+  },
+  NRSVue: {
+    id: 'NRSVue', name: 'NRSVue', fullName: 'New Revised Standard Version Updated Edition',
+    year: 2021,
+    voice: 'Formal precision for scholars and ecumenical worship',
+    description: 'The NRSVue (2021) is the most thorough revision of the NRSV since 1989, incorporating over 20,000 updates based on the latest manuscript discoveries (including Dead Sea Scrolls) and updated critical Greek texts (NA28/UBS5). It adheres to formal equivalence — staying as close to the original languages as good English allows — making it the gold standard for academic theology. Uniquely, it is recognized across Protestant, Catholic, and Orthodox traditions, and is available in Protestant (66), Catholic (73), and Ecumenical (84+) editions.',
+    tags: ['Formal equivalence', 'Ecumenical', 'Gender-inclusive', 'Scholarly standard', 'Multi-canon editions'],
+    highlight: '#1B5E35',
+    showCanon: true,
+    canons: [
+      { id: 'protestant',  label: 'Protestant — 66 books' },
+      { id: 'catholic',    label: 'Catholic — 73 books' },
+      { id: 'ecumenical',  label: 'Ecumenical — 84 books' },
+    ],
+  },
+};
+
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let activeTrans = 'NIV';
+let activeCanon = 'protestant';
+let voiceExpanded = false;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function getCanonSections() {
+  let deut = [];
+  if (activeCanon === 'kjv-apocrypha') deut = DEUT_KJV;
+  else if (activeCanon === 'catholic')  deut = DEUT_CATHOLIC;
+  else if (activeCanon === 'ecumenical') deut = DEUT_ECUMENICAL;
+  return { ot: OT, deut, nt: NT };
+}
+
+function countBooks(sections) {
+  return sections.reduce((n, s) => n + s.books.length, 0);
+}
+
+function totalBooks() {
+  const { ot, deut, nt } = getCanonSections();
+  return countBooks(ot) + countBooks(deut) + countBooks(nt);
+}
+
+// Max chapters in any single book (for proportional bar scaling)
+const MAX_CH = 150;
+
+// ── Renderers ─────────────────────────────────────────────────────────────────
+function renderNav() {
+  const buttons = Object.values(TRANSLATIONS).map(t => {
+    const active = t.id === activeTrans;
+    return `<button class="trans-btn ${active ? 'active' : ''}" onclick="selectTrans('${t.id}')">${t.name}</button>`;
+  }).join('');
+  document.getElementById('transNav').innerHTML = `<div class="trans-segmented">${buttons}</div>`;
+}
+
+function renderVoice() {
+  const t = TRANSLATIONS[activeTrans];
+  const card = document.getElementById('voiceCard');
+  card.style.borderColor = '';
+  card.innerHTML = `
+    <div class="voice-header">
+      <div style="flex:1;min-width:0">
+        <div class="voice-eyebrow">Bible Version</div>
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <div class="voice-title" style="margin:0">${t.fullName}</div>
+          <div style="font-size:0.83rem;color:#8888aa;font-style:italic">"${t.voice}"</div>
+        </div>
+      </div>
+      <div class="voice-header-meta">
+        <span style="font-size:0.78rem;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:4px 12px;white-space:nowrap">
+          <span style="font-weight:700">${totalBooks()}</span> books
+        </span>
+        <button class="voice-toggle" onclick="toggleVoice()">
+          <span style="display:inline-block;transition:transform 0.25s;transform:rotate(${voiceExpanded ? '180deg' : '0deg'})">▾</span>
+        </button>
+      </div>
+    </div>
+    <div class="voice-detail ${voiceExpanded ? 'expanded' : ''}">
+      <div class="voice-detail-inner">
+        <div style="height:14px"></div>
+        <div class="voice-body">${t.description}</div>
+        <div class="voice-tags">${t.tags.map(tag => `<span class="v-tag">${tag}</span>`).join('')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCanonBar() {
+  const t = TRANSLATIONS[activeTrans];
+  const bar = document.getElementById('canonBar');
+  if (t.showCanon) {
+    bar.classList.add('show');
+    bar.innerHTML = `<span class="canon-lbl">Edition:</span>` +
+      t.canons.map(c => `<button class="canon-btn ${activeCanon === c.id ? 'active' : ''}" data-canon="${c.id}" onclick="setCanon('${c.id}')">${c.label}</button>`).join('');
+  } else {
+    bar.classList.remove('show');
+    bar.innerHTML = '';
+  }
+}
+
+function renderLegend() {
+  const { ot, deut, nt } = getCanonSections();
+  const allSections = [...ot, ...deut, ...nt];
+  const seen = [...new Set(allSections.map(s => s.section))];
+  document.getElementById('legend').innerHTML = `
+    <div class="legend-head">Section Legend</div>
+    <div class="legend-list">
+      ${seen.map(s => `
+        <div class="leg-item">
+          <div class="leg-dot" style="background:${C[s]}"></div>
+          ${s}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function bookCardHTML(book, color, delay) {
+  const pct = Math.max(10, Math.round((book.chapters / MAX_CH) * 100));
+  return `
+    <div class="book-card" style="animation-delay:${delay}ms">
+      <div class="tooltip">
+        <strong>${book.name}</strong>
+        ${book.chapters} chapters · ${book.abbr}
+        ${book.note ? `<br><em>${book.note}</em>` : ''}
+      </div>
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:9px 9px 0 0;background:${color}"></div>
+      <div class="b-name">${book.name}</div>
+      <div class="b-ch">${book.chapters} ch.</div>
+    </div>
+  `;
+}
+
+function sectionHTML(sec, baseDelay) {
+  const color = C[sec.section] || '#888';
+  return `
+    <div class="section-group">
+      <div class="section-lbl" style="color:${color}">
+        <div class="sec-dot" style="background:${color}"></div>
+        ${sec.section}
+        <span class="sec-count">(${sec.books.length})</span>
+      </div>
+      <div class="books-row">
+        ${sec.books.map((b, i) => bookCardHTML(b, color, baseDelay + i * 16)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function testamentHTML(label, count, sections, baseDelay, isDeutero = false) {
+  const badge = isDeutero
+    ? `<span class="deutero-badge">Not in Protestant canon</span>`
+    : '';
+  let sectionHTML_inner = sections.map((s, i) => sectionHTML(s, baseDelay + i * 40)).join('');
+
+  if (isDeutero) {
+    return `
+      <div class="deutero-wrap">
+        <div class="testament-head">
+          <span class="testament-name">${label}</span>
+          <span class="testament-count">${count} books</span>
+          ${badge}
+        </div>
+        ${sectionHTML_inner}
+      </div>
+    `;
+  }
+  return `
+    <div class="testament">
+      <div class="testament-head">
+        <span class="testament-name">${label}</span>
+        <span class="testament-count">${count} books</span>
+      </div>
+      ${sectionHTML_inner}
+    </div>
+  `;
+}
+
+function renderViz() {
+  const { ot, deut, nt } = getCanonSections();
+  const otCount   = countBooks(ot);
+  const deutCount = countBooks(deut);
+  const ntCount   = countBooks(nt);
+
+  let html = testamentHTML('Old Testament', otCount, ot, 0);
+  if (deut.length > 0) {
+    html += testamentHTML('Deuterocanonical / Apocrypha', deutCount, deut, otCount * 16, true);
+  }
+  html += testamentHTML('New Testament', ntCount, nt, (otCount + deutCount) * 16);
+
+  document.getElementById('viz').innerHTML = html;
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function toggleVoice() {
+  voiceExpanded = !voiceExpanded;
+  renderVoice();
+}
+
+function selectTrans(id) {
+  activeTrans = id;
+  // NRSVue defaults to Catholic edition so deuterocanonical books are visible immediately
+  activeCanon = (id === 'NRSVue') ? 'catholic' : 'protestant';
+  renderAll();
+}
+
+function setCanon(canon) {
+  activeCanon = canon;
+  renderAll();
+}
+
+function renderAll() {
+  renderNav();
+  renderVoice();
+  renderCanonBar();
+  renderLegend();
+  renderViz();
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
